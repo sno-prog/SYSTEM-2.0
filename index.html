@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SYSTEM X</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'VT323', monospace;
+      font-size: 1.3rem;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      image-rendering: pixelated;
+    }
+
+    .scanline {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      animation: scan 4s linear infinite;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @keyframes scan {
+      0% { top: -2px; }
+      100% { top: 100%; }
+    }
+
+    /* TELA DE LOGIN */
+    #login-screen {
+      text-align: center;
+      z-index: 10;
+    }
+
+    #login-screen h1 {
+      font-size: 2.2rem;
+      margin-bottom: 1.5rem;
+      letter-spacing: 3px;
+    }
+
+    #login-screen p {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      opacity: 0.8;
+    }
+
+    #password-input {
+      background: #000;
+      border: 1px solid #444;
+      color: #fff;
+      padding: 12px;
+      font-family: 'VT323', monospace;
+      font-size: 1.3rem;
+      width: 280px;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      caret-color: #fff;
+    }
+
+    #password-input::placeholder {
+      color: #555;
+    }
+
+    #enter-btn {
+      background: transparent;
+      border: 1px solid #666;
+      color: #fff;
+      padding: 10px 35px;
+      font-family: 'VT323', monospace;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    #enter-btn:hover {
+      background: #222;
+      border-color: #fff;
+    }
+
+    /* TELA PRINCIPAL */
+    #main-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100vh;
+      padding: 2rem;
+      position: relative;
+      animation: tremble 8s infinite;
+    }
+
+    @keyframes tremble {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-1px, -1px); }
+      20% { transform: translate(1px, -1px); }
+      30% { transform: translate(-1px, 1px); }
+      40% { transform: translate(1px, 1px); }
+      50% { transform: translate(-1px, 0); }
+      60% { transform: translate(1px, 0); }
+      70% { transform: translate(0, -1px); }
+      80% { transform: translate(0, 1px); }
+      90% { transform: translate(-1px, -1px); }
+    }
+
+    .floating-text {
+      position: absolute;
+      font-size: 1.4rem;
+      opacity: 0;
+      pointer-events: none;
+      animation: floatText 6s infinite;
+      white-space: nowrap;
+    }
+
+    @keyframes floatText {
+      0% { opacity: 0; transform: translateY(20px); }
+      20% { opacity: 1; transform: translateY(0); }
+      80% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-20px); }
+    }
+
+    .video-container {
+      text-align: center;
+      margin: 2rem 0;
+      z-index: 5;
+    }
+
+    .video-container a {
+      color: #aaa;
+      text-decoration: none;
+      display: block;
+      margin: 0.8rem 0;
+      font-size: 1.1rem;
+      transition: color 0.3s;
+    }
+
+    .video-container a:hover {
+      color: #fff;
+    }
+
+    #logout-btn {
+      margin-top: 3rem;
+      background: transparent;
+      border: 1px solid #600;
+      color: #900;
+      padding: 10px 30px;
+      font-family: 'VT323', monospace;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    #logout-btn:hover {
+      background: #300;
+      color: #fcc;
+      border-color: #900;
+    }
+
+    .access-granted {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.5rem;
+      letter-spacing: 4px;
+      z-index: 1000;
+      animation: accessAnim 3s forwards;
+    }
+
+    @keyframes accessAnim {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.2); }
+    }
+
+    /* Cursor piscando no input */
+    #password-input {
+      position: relative;
+    }
+
+    #password-input::after {
+      content: '|';
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #fff;
+      animation: blink 1s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scanline"></div>
+
+  <!-- TELA DE LOGIN -->
+  <div id="login-screen">
+    <h1>Bem vindo a SYSTEM X</h1>
+    <p>Digite seu acesso</p>
+    <input type="password" id="password-input" placeholder="" autocomplete="off" />
+    <br/>
+    <button id="enter-btn">ENTRAR</button>
+  </div>
+
+  <!-- TELA PRINCIPAL -->
+  <div id="main-screen">
+    <div class="video-container">
+      <a href="https://www.youtube.com/watch?v=0sJe7qdKgnE" target="_blank">> PROTOCOLO 47: CONTROLE MENTAL</a>
+      <a href="https://www.youtube.com/watch?v=Kl9jAkTZR_g" target="_blank">> ARQUIVO 12: O GRANDE RESET</a>
+      <a href="https://www.youtube.com/watch?v=8QJmYbJ0K2U" target="_blank">> DOSSIE 09: ELES MENTEM</a>
+      <a href="https://www.youtube.com/watch?v=1L4mN2n3L5k" target="_blank">> TRANSMISSÃO 88: VOCÊ JÁ ESTÁ DENTRO</a>
+    </div>
+    <button id="logout-btn">DESLOGAR</button>
+  </div>
+
+  <script>
+    const phrases = [
+      "Sabemos o que você fez.",
+      "Você pagará pelos seus erros.",
+      "Não há escapatória.",
+      "O sistema nunca esquece.",
+      "Você já foi rastreado.",
+      "Sua sessão está sendo monitorada.",
+      "Ninguém escapa do SYSTEM X.",
+      "A verdade será revelada.",
+      "Você não está sozinho aqui.",
+      "Eles estão vindo."
+    ];
+
+    const passwordInput = document.getElementById('password-input');
+    const enterBtn = document.getElementById('enter-btn');
+    const loginScreen = document.getElementById('login-screen');
+    const mainScreen = document.getElementById('main-screen');
+    const logoutBtn = document.getElementById('logout-btn');
+    const CORRECT_PASSWORD = "UNKNOW";
+
+    // Digitação automática
+    let i = 0;
+    const txt = "UNKNOW";
+    function typeWriter() {
+      if (i < txt.length) {
+        passwordInput.value += txt.charAt(i);
+        i++;
+        setTimeout(typeWriter, 200);
+      }
+    }
+    setTimeout(typeWriter, 800);
+
+    // Entrar
+    enterBtn.addEventListener('click', () => {
+      if (passwordInput.value.toUpperCase() === CORRECT_PASSWORD) {
+        const msg = document.createElement('div');
+        msg.className = 'access-granted';
+        msg.textContent = 'ACESSO CONCEDIDO';
+        document.body.appendChild(msg);
+
+        setTimeout(() => {
+          loginScreen.style.display = 'none';
+          mainScreen.style.display = 'flex';
+          startFloatingTexts();
+        }, 2500);
+      } else {
+        passwordInput.style.borderColor = '#600';
+        setTimeout(() => {
+          passwordInput.style.borderColor = '#444';
+        }, 500);
+      }
+    });
+
+    passwordInput.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') enterBtn.click();
+    });
+
+    // Deslogar
+    logoutBtn.addEventListener('click', () => {
+      mainScreen.style.display = 'none';
+      loginScreen.style.display = 'block';
+      passwordInput.value = '';
+      i = 0;
+      setTimeout(typeWriter, 800);
+      document.querySelectorAll('.floating-text').forEach(el => el.remove());
+    });
+
+    // Frases flutuantes
+    function startFloatingTexts() {
+      setInterval(() => {
+        if (Math.random() > 0.6) {
+          createFloatingText();
+        }
+      }, 2000);
+    }
+
+    function createFloatingText() {
+      const text = document.createElement('div');
+      text.className = 'floating-text';
+      text.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+      text.style.left = Math.random() * 80 + 10 + '%';
+      text.style.top = Math.random() * 70 + 15 + '%';
+      text.style.animationDelay = Math.random() * 2 + 's';
+      document.getElementById('main-screen').appendChild(text);
+      setTimeout(() => text.remove(), 6000);
+    }
+  </script>
+</body>
+</html>
